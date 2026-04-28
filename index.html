@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MatTrack Ultimate Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ── MOBILE HEADER (new) ── -->
+<div class="mobile-header">
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="mobile-brand">📦 MatTrack <span class="badge">PRO</span></span>
+  <input id="search-mobile" class="search-mobile" placeholder="🔍 Search…">
+</div>
+
+<!-- ── SIDEBAR OVERLAY (new) ── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <h2>📦 MatTrack</h2>
+    <span class="badge">PRO</span>
+  </div>
+
+  <div class="nav-group">
+    <label>CURRENCY_SETTING</label>
+    <select id="currency">
+      <optgroup label="🌐 Global">
+        <option value="₹">INR — India</option>
+        <option value="$">USD — USA</option>
+        <option value="€">EUR — Europe</option>
+        <option value="£">GBP — UK</option>
+      </optgroup>
+      <optgroup label="🌏 Asia">
+        <option value="¥">JPY/CNY — Japan/China</option>
+        <option value="₩">KRW — South Korea</option>
+        <option value="S$">SGD — Singapore</option>
+        <option value="HK$">HKD — Hong Kong</option>
+        <option value="฿">THB — Thailand</option>
+        <option value="RM">MYR — Malaysia</option>
+        <option value="Rp">IDR — Indonesia</option>
+        <option value="₱">PHP — Philippines</option>
+        <option value="₫">VND — Vietnam</option>
+        <option value="৳">BDT — Bangladesh</option>
+        <option value="₨">PKR — Pakistan</option>
+        <option value="रू">NPR — Nepal</option>
+        <option value="Rs">LKR — Sri Lanka</option>
+      </optgroup>
+      <optgroup label="🌍 Middle East">
+        <option value="د.إ">AED — UAE</option>
+        <option value="﷼">SAR — Saudi Arabia</option>
+        <option value="﷼">QAR — Qatar</option>
+        <option value="د.ك">KWD — Kuwait</option>
+        <option value="ر.ع">OMR — Oman</option>
+        <option value="د.ب">BHD — Bahrain</option>
+        <option value="₪">ILS — Israel</option>
+        <option value="﷼">IRR — Iran</option>
+      </optgroup>
+      <optgroup label="🌎 Americas">
+        <option value="R$">BRL — Brazil</option>
+        <option value="CA$">CAD — Canada</option>
+        <option value="MX$">MXN — Mexico</option>
+        <option value="AR$">ARS — Argentina</option>
+        <option value="CL$">CLP — Chile</option>
+        <option value="S/.">PEN — Peru</option>
+        <option value="Col$">COP — Colombia</option>
+      </optgroup>
+      <optgroup label="🏛 Europe (Extra)">
+        <option value="CHF">CHF — Switzerland</option>
+        <option value="kr">SEK — Sweden</option>
+        <option value="kr">NOK — Norway</option>
+        <option value="kr">DKK — Denmark</option>
+        <option value="zł">PLN — Poland</option>
+        <option value="Kč">CZK — Czech Republic</option>
+        <option value="Ft">HUF — Hungary</option>
+        <option value="lei">RON — Romania</option>
+        <option value="₺">TRY — Turkey</option>
+        <option value="₴">UAH — Ukraine</option>
+      </optgroup>
+      <optgroup label="🌍 Africa">
+        <option value="R">ZAR — South Africa</option>
+        <option value="₦">NGN — Nigeria</option>
+        <option value="KSh">KES — Kenya</option>
+        <option value="GH₵">GHS — Ghana</option>
+        <option value="E£">EGP — Egypt</option>
+        <option value="MAD">MAD — Morocco</option>
+      </optgroup>
+      <optgroup label="🌏 Oceania">
+        <option value="A$">AUD — Australia</option>
+        <option value="NZ$">NZD — New Zealand</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="nav-group mt-auto">
+    <button class="btn-side" onclick="undoDelete()">↩ Undo Action</button>
+    <button class="btn-side" onclick="exportData()">📥 Export JSON</button>
+    <button class="btn-side" onclick="exportXLSX()">📊 Export XLSX</button>
+    <button class="btn-side" onclick="importData()">📤 Import File</button>
+  </div>
+</aside>
+
+<main class="main-content">
+  <header class="top-nav">
+    <input id="search" placeholder="🔍 Search database...">
+  </header>
+
+  <!-- ── TAB BAR (NEW) ── -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" data-tab="stock" onclick="switchTab('stock')">📦 Stock</button>
+    <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">🏪 Inventory</button>
+  </div>
+
+  <!-- ── STOCK TAB CONTENT ── -->
+  <div id="stockPanel">
+    <div class="dashboard-grid" id="dashboardGrid">
+      <div class="stat-card">
+        <p>Total Investment</p>
+        <h2 id="totalVal">0.00</h2>
+      </div>
+      <div class="stat-card">
+        <p>Net Profit</p>
+        <h2 id="profitVal">0%</h2>
+      </div>
+      <div class="stat-card">
+        <p>Active Items</p>
+        <h2 id="itemCount">0</h2>
+      </div>
+    </div>
+
+    <div class="chart-container" id="chartBox">
+      <canvas id="profitChart"></canvas>
+    </div>
+
+    <div id="sections" class="sections-container"></div>
+    <div id="empty" class="empty-state">No sections found. Tap the (+) to begin.</div>
+  </div>
+
+  <!-- ── INVENTORY TAB CONTENT (NEW) ── -->
+  <div id="inventoryPanel" class="inventory-panel" style="display:none">
+    <div class="dashboard-grid inv-stats-grid">
+      <div class="stat-card">
+        <p>Units Purchased</p>
+        <h2 id="invTotalQty">0</h2>
+      </div>
+      <div class="stat-card">
+        <p>Total Invested</p>
+        <h2 id="invTotalValue">0.00</h2>
+      </div>
+      <div class="stat-card">
+        <p>Purchase Records</p>
+        <h2 id="invRecordCount">0</h2>
+      </div>
+    </div>
+    <div id="inventoryList"></div>
+  </div>
+</main>
+
+<button class="fab" id="mainFab" onclick="openSection()">+</button>
+
+<!-- ── ORIGINAL: SECTION MODAL ── -->
+<div class="modal" id="sectionModal">
+  <div class="modal-box">
+    <h3>New Section</h3>
+    <input id="sectionName" placeholder="Section Name">
+    <input id="sectionSell" type="number" placeholder="Target Selling Price">
+    <div class="modal-footer">
+      <button class="btn-text" onclick="closeModals()">Cancel</button>
+      <button class="btn-main" id="saveSection">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ORIGINAL: ITEM MODAL ── -->
+<div class="modal" id="itemModal">
+  <div class="modal-box">
+    <h3>Add Item</h3>
+    <input type="hidden" id="currentSection">
+    <input id="itemName" placeholder="Item Name">
+    <div class="qty-control">
+      <button id="minus">-</button>
+      <input id="qty" type="number" value="1">
+      <button id="plus">+</button>
+    </div>
+    <input id="price" type="number" placeholder="Cost per Unit">
+    <div class="modal-footer">
+      <button class="btn-text" onclick="closeModals()">Cancel</button>
+      <button class="btn-main" id="saveItem">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NEW: PURCHASE MODAL ── -->
+<div class="modal" id="purchaseModal">
+  <div class="modal-box">
+    <h3>🛒 Purchase Items</h3>
+    <div class="modal-item-info">
+      <span class="modal-item-name" id="purchaseItemName">Item</span>
+      <span class="modal-item-avail">Available: <strong id="purchaseAvail">0</strong></span>
+    </div>
+    <div class="purchase-price-row">
+      <span class="purchase-label">Unit Price</span>
+      <span class="purchase-value" id="purchaseUnitPrice">—</span>
+    </div>
+    <div class="purchase-qty-row">
+      <span class="purchase-label">Quantity</span>
+      <div class="qty-control">
+        <button id="purchaseMinus">-</button>
+        <input id="purchaseQtyInput" type="number" value="1" min="1">
+        <button id="purchasePlus">+</button>
+      </div>
+    </div>
+    <div class="purchase-total-row">
+      <span>Total Cost</span>
+      <span class="purchase-total-val profit-positive" id="purchaseTotal">—</span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-text" onclick="closeModals()">Cancel</button>
+      <button class="btn-main" onclick="confirmPurchase()">✓ Confirm Purchase</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NEW: PRICE / QTY EDIT MODAL ── -->
+<div class="modal" id="priceEditModal">
+  <div class="modal-box">
+    <h3>✏️ Edit Item</h3>
+    <div class="modal-item-info">
+      <span class="modal-item-name" id="editItemName">Item</span>
+    </div>
+    <label class="field-label">New Unit Price</label>
+    <input id="editPriceInput" type="number" placeholder="Price per unit" min="0" step="0.01">
+    <label class="field-label">Total Quantity <span id="editQtyHint" style="font-size:10px; color:var(--text-dim)"></span></label>
+    <input id="editQtyInput" type="number" placeholder="Total qty" min="1">
+    <div class="modal-footer">
+      <button class="btn-text" onclick="closeModals()">Cancel</button>
+      <button class="btn-main" onclick="confirmPriceEdit()">✓ Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS for Excel import/export support -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
